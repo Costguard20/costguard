@@ -1,27 +1,30 @@
-# CostGuard D1.1 alpha.2 — attivazione richieste commerciali
+# CostGuard D1.1 alpha.2 — recapito delle richieste con Gmail
 
 ## Funzionamento
-Dalla homepage, «Prova il piano», «Richiedi una demo» e i pulsanti AI, conciliazione, verifica indipendente, FAQ e pilota aprono il medesimo modulo con argomento preimpostato. Il visitatore inserisce nome, email, azienda (facoltativa), messaggio (facoltativo) e richiesta di ricontatto. Il browser non conosce il destinatario: invia il payload solo alla funzione same-origin `/api/contact`, che inoltra una richiesta testuale al servizio di recapito elettronico. Nessun invio a indirizzi arbitrari è previsto. Non si apre il programma di posta, non si registra un account e non si acquista un piano.
+Il form della homepage invia la richiesta a `/api/contact`, una funzione server di Vercel. La funzione usa Gmail SMTP su TLS (porta 465) attraverso Nodemailer; il mittente e l'unico destinatario sono la casella Gmail configurata, l'indirizzo del visitatore è solo Reply-To. Il visitatore non deve registrarsi né usare un programma di posta. L'indirizzo destinatario, la password per app e ogni segreto rimangono in variabili d'ambiente server-only, non nel browser. Il build emette solamente `contactEnabled`, un booleano. Il form è in simulazione se il recapito non è abilitato.
 
-La demo HTML standalone non effettua alcuna chiamata di rete e mostra esplicitamente «Simula invio». Anche il deployment senza configurazione email resta in simulazione. La conferma dell'API è accettazione per l'invio, non prova di consegna nella casella finale.
+Conferma di invio significa che il server SMTP ha accettato il messaggio; non è garanzia di consegna nella posta in arrivo. La demo file offline resta simulata.
 
-## Configurazione su Vercel (da effettuare dopo l'approvazione della preview)
-1. Crea un account presso Resend, servizio email usato da questa implementazione. Non fornire la password della tua casella Gmail. Verifica un mittente autorizzato; per il test limitato usa i meccanismi di prova supportati da Resend, e per uso pubblico configura un dominio mittente autorizzato. Non è stato registrato/acquistato alcun dominio.
-2. Crea una chiave API con soli permessi di invio e mettila nelle variabili d'ambiente **server** di Vercel. Non inserirla nel frontend, in GitHub o in chat.
-3. In Project Settings → Environment Variables, configura in ambiente controllato:
-   - `CONTACT_TO_EMAIL` = `alebas2584@gmail.com` (destinatario privato).
-   - `CONTACT_FROM_EMAIL` = mittente autorizzato da Resend, ad esempio un indirizzo CostGuard su un dominio verificato.
-   - `RESEND_API_KEY` = chiave API di invio.
-   - `CONTACT_ENABLED` = `1` **solo dopo** le verifiche di protezione e privacy sotto.
-4. Effettua un nuovo deploy; build.mjs esporrà esclusivamente il booleano contactEnabled, mai i valori delle variabili email. Testa la consegna nella tua casella con un recapito sintetico o controllato. Verifica la risposta a Reply-To; il messaggio deve recare l'interesse selezionato. Controlla rifiuto input invalidi, superficie pubblica, protezioni e assenza di dati personali nei log.
-5. Se l'invio non funziona, disattiva CONTACT_ENABLED e ridistribuisci. Il sito continua a funzionare e il modulo ritorna in modalità simulata.
+## Fase 1: collaudo limitato sulla preview protetta, prima del merge
+1. Nell'account Google esistente, verifica la disponibilità della verifica in due passaggi e delle password per app: https://myaccount.google.com/apppasswords. Se la funzione non è disponibile o non vuoi autorizzare la casella, non disabilitare protezioni e lascia il modulo simulato. Google sconsiglia le password per app quando è disponibile un'alternativa OAuth. Una password per app concede accesso all'account mediante protocolli supportati; non è un token limitato al solo invio. Se la casella contiene dati riservati, preferire una casella dedicata.
+2. Genera personalmente una singola password per app, con nome CostGuard. Non inviare la password normale o per app in chat, né salvarla in repository, file o codice. Puoi revocarla da Google.
+3. In Vercel, progetto CostGuard → Settings → Environment Variables, aggiungi le variabili **soltanto per Preview (ramo d1-1-alpha2)**:
+   - `GMAIL_USER` = `alebas2584@gmail.com`
+   - `GMAIL_APP_PASSWORD` = password per app generata (variabile sensibile; se copiata con spazi, il codice li rimuove)
+   - `CONTACT_ENABLED` = `1`
+   La funzione richiede il valore di sistema `VERCEL_ENV=preview` per l'anteprima, normalmente esposto da Vercel. Non impostarlo manualmente per aggirare il controllo. Non settare `CONTACT_PUBLIC_ENABLED` in preview. Eventuali vecchie variabili Resend non vengono più utilizzate.
+4. Redeploy del ramo preview. Il pulsante passa da «Simula invio» a «Invia richiesta» solo se la configurazione è completa. Da preview protetta prova una richiesta con nome di prova e recapito controllato da te, quindi controlla l'effettiva ricezione in Gmail (anche Spam). Verifica Reply-To e argomento.
+5. Se l'invio non funziona, consulta i log Vercel limitatamente all'errore senza condividere segreti o dati di visitatori. Il codice non registra credenziali o payload nei log. Gmail può bloccare accessi SMTP insoliti e applica quote; Vercel considera generalmente più affidabile l'invio via API rispetto a SMTP. Non attenuare le protezioni Google/TLS. In caso di problemi non promuovere la configurazione in produzione.
 
-## Protezioni obbligatorie prima del traffico pubblico
-Il codice include validazione strutturale e dei limiti dei campi, limite del corpo richiesta, controllo origine, honeypot, rate limit best-effort per istanza e limite aggregato, timeout, destinatario fisso e uso di testo semplice. Non registra i contenuti dei lead nel database CostGuard. Le protezioni in memoria non sono distribuite tra istanze Vercel e il controllo dell'Origin non impedisce un bot HTTP; non equivalgono a una difesa antispam completa.
+## Fase 2: produzione solo dopo le protezioni e la privacy
+Il modulo impiega controlli strutturali, limite corpo richiesta, controllo origine, honeypot, rate limit best-effort per istanza, limite aggregato, timeout, destinatario fisso, TLS con verifica del certificato. Non è un sistema antispam distribuito. Prima del pubblico: collaudare un limite distribuito/WAF o protezione antispam idonea per POST /api/contact, quote, monitoraggio abusi, informativa completa sul trattamento dei recapiti, tempi di conservazione, fornitori e diritti, con collegamento nel modulo; definire titolare, procedure e accessi. Non utilizzare dati reali di fornitori.
 
-Prima di attivare il modulo per visitatori reali: definire e collaudare un limite distribuito/WAF o protezione antispam idonea per `POST /api/contact`, quote all'invio, controllo degli abusi e privacy notice completa sul trattamento dei recapiti, tempi di conservazione, fornitori di servizio e diritti, con collegamento nel modulo. Individuare il titolare del trattamento e procedure sicure. Verificare che il recapito email riceva anche i messaggi legittimi e che non siano pubblicati segreti. Niente allegati, nessun invio di documenti fornitori. Non è stata fatta una consegna reale, né un deploy esterno, né una verifica legale/privacy. Se rispondi personalmente da Gmail, il tuo indirizzo potrà essere visibile nella tua risposta; per un'identità commerciale separata valuta un indirizzo del dominio aziendale.
+Dopo il collaudo protetto, il merge può essere fatto senza attivare il modulo pubblico. Per abilitare l'invio pubblico, solo dopo i gate sopra, impostare GMAIL_USER, GMAIL_APP_PASSWORD e CONTACT_ENABLED=1 in **Production** più `CONTACT_PUBLIC_ENABLED=1`; poi ridistribuire. Il backend e la UI si disattivano se la configurazione è incompleta o il contesto di esecuzione non è riconosciuto. La funzione non garantisce il recapito SMTP in produzione, la consegna reale va verificata. Per spegnere il modulo, impostare CONTACT_ENABLED=0 e redeploy; in caso di uso improprio revocare subito la password per app dall'account Google.
 
-Riferimenti tecnici consultati:
-- https://vercel.com/docs/functions/runtimes/node-js
-- https://resend.com/docs/api-reference/emails/send-email
-- https://resend.com/docs/dashboard/emails/send-test-emails
+Se rispondi personalmente da Gmail, il tuo indirizzo potrà essere visibile nella risposta. Non ci sono integrazioni o dipendenze da servizi di chat.
+
+## Riferimenti tecnici
+- https://support.google.com/accounts/answer/185833
+- https://vercel.com/kb/guide/sending-emails-from-an-application-on-vercel
+- https://vercel.com/docs/environment-variables/managing-environment-variables
+- https://nodemailer.com/guides/using-gmail

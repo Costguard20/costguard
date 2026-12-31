@@ -1,10 +1,12 @@
-# CostGuard 2.0 — D1 Alpha autonoma
-Versione 2.1.0-alpha.1 · 31 dicembre 2026
+# CostGuard 2.0 — D1.1 Alpha autonoma
+Versione 2.1.1-alpha.2 · 31 dicembre 2026
 
 Applicazione di controllo economico e documentale lato committente.
 HTML/CSS/JavaScript a moduli, PostgreSQL/Auth/Storage opzionali. Nessun servizio proprietario di chat è richiesto per far funzionare l'app. Nessun account o servizio AI è necessario in modalità demo. Tutti gli account tecnici e il repository sono del titolare del progetto.
 
 ## Stato della consegna
+- D1.1 alpha.2: homepage estesa sulla base di 40 fattori decisionali, tre modalità di navigazione esplicite, prezzi indicativi ridotti (0/25/49/99 €/mese), FAQ con azioni, conciliazione bilaterale, AI e modello di verifica indipendente **in sviluppo**; modulo commerciale contestuale con invio server-side predisposto, disabilitato finché non viene configurato e collaudato. Il destinatario non compare nel frontend.
+- D1.1: nuova homepage orientata al valore, dashboard centrata sulle priorità, KPI compatti, onboarding guidato per workspace nuovi, report raggruppati, strumenti avanzati richiudibili. Nessuna modifica alle tabelle, alle regole di sicurezza o alla configurazione del backend.
 - Interfaccia approvata e motore di controllo D0 preservati: fornitori, contratti, fatture XML/CSV, regole, scostamenti, documenti, scadenze, revisioni, grafici, export, simulazioni.
 - Modalità **demo locale** completamente separata, con 7 fornitori, 8 contratti, 49 fatture e dati sintetici.
 - Modalità **area riservata di collaudo**, attivabile dopo provisioning: email/password, conferma email, workspace iniziale vuoto, autenticazione verificata dal backend, persistenza su PostgreSQL, revisione ottimistica, bucket file privato, log eventi di sincronizzazione.
@@ -15,7 +17,7 @@ HTML/CSS/JavaScript a moduli, PostgreSQL/Auth/Storage opzionali. Nessun servizio
 1. Installa Node.js 22 o successivo e apri il terminale nella cartella estratta (quella che contiene package.json).
 2. Esegui `npm run build` (senza configurazione cloud genera la demo).
 3. Esegui `npm run dev` e apri http://127.0.0.1:8080
-4. Per eseguire i test: `npm test`. Nessun pacchetto npm da installare per questi comandi.
+4. Esegui `npm ci --ignore-scripts` e `npm test`. La demo non richiede un account email.
 
 Il server locale serve unicamente file statici. Non mettere segreti in dist/. Non è un server destinato a Internet.
 
@@ -43,7 +45,10 @@ La persistenza D1 è uno **snapshot JSONB** di massimo 5 MB con revisione atomic
 
 I token utente sono mantenuti in sessionStorage (per scheda) nella alpha; mitigazione CSP di base, non garanzia contro XSS. L'API usa chiave pubblicabile e token utente, non service_role. Il registro eventi server documenta revisioni e utente, ma le etichette delle modifiche sono fornite dal client; non è un audit contabile immutabile. I vecchi allegati restano nel bucket; nel collaudo la cancellazione diretta è bloccata e la pulizia è amministrativa. Il bucket non effettua scansione malware. CSV/XML sono interpretati nel browser, il record estratto viene salvato in cloud solo nell'area riservata. Per la demo non sono caricati file sul server.
 
-Il prodotto non offre autenticazione professionisti esterni, invii email operativi, pagamenti, verifica legale/fiscale, OCR, integrazione SdI o AI. Le versioni/piani sono indicativi. Esiti e recuperi restano manuali; le quantità non costituiscono evidenza verificata. Note credito separate, no acquisizione P7M/ZIP o validazione XSD completa.
+Il prodotto non offre autenticazione professionisti esterni, notifiche email operative, pagamenti, verifica legale/fiscale, OCR, integrazione SdI o AI. Le versioni/piani sono indicativi. Esiti e recuperi restano manuali; le quantità non costituiscono evidenza verificata. Note credito separate, no acquisizione P7M/ZIP o validazione XSD completa.
 
 ## Verifiche svolte
-21 test Node passanti al momento della consegna; HTTP locale e sintassi JS controllati. I test client cloud impiegano risposte simulate, non un progetto attivo. Il rendering è verificato tramite DOM minimo; non è stato possibile ripetere il collaudo browser end-to-end in questo ambiente. Prima della pubblicazione con dati di prova seguire DEPLOY.md.
+26 test Node passanti al momento della consegna; HTTP locale e sintassi JS controllati. I test client cloud impiegano risposte simulate, non un progetto attivo. Il rendering è verificato tramite DOM minimo; non è stato possibile ripetere il collaudo browser end-to-end in questo ambiente. Prima della pubblicazione con dati di prova seguire DEPLOY.md.
+
+## Contatto commerciale
+Il modulo usa il relay Vercel attraverso FormSubmit, senza nuovo account o password Gmail. Occorre la conferma iniziale della casella email destinataria. Vedi CONTATTI.md per procedura, rischi, collaudo, protezioni e limiti. Nessun indirizzo di destinazione o segreto viene inserito nel client; la preview offline simula l’invio senza trasmettere dati.

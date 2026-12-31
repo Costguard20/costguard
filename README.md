@@ -17,7 +17,7 @@ HTML/CSS/JavaScript a moduli, PostgreSQL/Auth/Storage opzionali. Nessun servizio
 1. Installa Node.js 22 o successivo e apri il terminale nella cartella estratta (quella che contiene package.json).
 2. Esegui `npm run build` (senza configurazione cloud genera la demo).
 3. Esegui `npm run dev` e apri http://127.0.0.1:8080
-4. Installa la dipendenza di recapito SMTP con `npm ci --ignore-scripts`, poi esegui `npm test`. La demo non richiede un account email.
+4. Esegui `npm ci --ignore-scripts` e `npm test`. La demo non richiede un account email.
 
 Il server locale serve unicamente file statici. Non mettere segreti in dist/. Non è un server destinato a Internet.
 
@@ -51,4 +51,4 @@ Il prodotto non offre autenticazione professionisti esterni, notifiche email ope
 26 test Node passanti al momento della consegna; HTTP locale e sintassi JS controllati. I test client cloud impiegano risposte simulate, non un progetto attivo. Il rendering è verificato tramite DOM minimo; non è stato possibile ripetere il collaudo browser end-to-end in questo ambiente. Prima della pubblicazione con dati di prova seguire DEPLOY.md.
 
 ## Contatto commerciale
-Il modulo usa il relay Vercel con Gmail SMTP mediante una password per app, non la password normale dell’account. Non serve un nuovo account se la casella Gmail è già esistente e supporta le password per app. Vedi CONTATTI.md per procedura, rischi, collaudo, protezioni e limiti. Nessun indirizzo di destinazione o segreto viene inserito nel client; la preview offline simula l’invio senza trasmettere dati.
+Il modulo usa il relay Vercel attraverso FormSubmit, senza nuovo account o password Gmail. Occorre la conferma iniziale della casella email destinataria. Vedi CONTATTI.md per procedura, rischi, collaudo, protezioni e limiti. Nessun indirizzo di destinazione o segreto viene inserito nel client; la preview offline simula l’invio senza trasmettere dati.

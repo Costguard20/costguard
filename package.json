@@ -1,1 +1,1 @@
-{"name":"costguard","version":"2.1.1-alpha.2","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"test":"node --test tests/*.test.mjs","build":"node scripts/build.mjs","dev":"node scripts/serve.mjs"},"dependencies":{"nodemailer":"11.4.1"}}
+{"name":"costguard","version":"2.1.1-alpha.2","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"test":"node --test tests/*.test.mjs","build":"node scripts/build.mjs","dev":"node scripts/serve.mjs"}}
